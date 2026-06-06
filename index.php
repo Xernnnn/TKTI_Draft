@@ -1,4 +1,20 @@
 <?php
+// Wajib ditaruh paling atas buat memulai sesi sistem
+session_start();
+
+// Proteksi halaman: Kalau belum login, tendang balik ke login.php!
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    header("Location: login.php");
+    exit;
+}
+
+// Aksi Logout
+if (isset($_GET['action']) && $_GET['action'] == 'logout') {
+    session_destroy();
+    header("Location: login.php");
+    exit;
+}
+
 // ==========================================
 // BACKEND: CORE MACHINE LEARNING LOGIC (PHP)
 // ==========================================
@@ -89,7 +105,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SulutTour - AI Recommender System</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=2">
 </head>
 <body>
 
@@ -97,6 +113,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <h1>SulutTour - Smart Recommender</h1>
     <p>Sistem Rekomendasi Destinasi Wisata Sulawesi Utara Berbasis Kecerdasan Buatan</p>
     <div class="badge-system">Algoritma: Content-Based Filtering & Cosine Similarity Vektor</div>
+    
+    <div style="margin-top: 20px; display: flex; justify-content: center; gap: 15px; align-items: center;">
+        <span style="color: #93c5fd; font-size: 0.9rem;">Masuk sebagai: <strong><?= ucfirst(htmlspecialchars($_SESSION['user_role'])) ?></strong></span>
+        <?php if ($_SESSION['user_role'] === 'admin'): ?>
+            <a href="admin.php" style="color: white; background: var(--accent); padding: 6px 12px; border-radius: 20px; text-decoration: none; font-size: 0.8rem; font-weight: bold;">⚙️ Dashboard Admin</a>
+        <?php endif; ?>
+        <a href="index.php?action=logout" style="color: white; background: #e74c3c; padding: 6px 12px; border-radius: 20px; text-decoration: none; font-size: 0.8rem; font-weight: bold;" onclick="return confirm('Yakin ingin logout?')">🚪 Logout</a>
+    </div>
 </header>
 
 <main>
@@ -149,7 +173,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <div>
                                 <div class="card-header">
                                     <div class="card-title"><?= htmlspecialchars($item['nama_tempat']) ?></div>
-                                    <div class="score-badge <?= $item['skor'] == 100 ? 'score-100' : '' ?>">
+                                    <?php 
+                                    $score_class = 'score-low';
+                                    if ($item['skor'] >= 80) {
+                                        $score_class = 'score-high';
+                                    } elseif ($item['skor'] >= 50) {
+                                        $score_class = 'score-medium';
+                                    }
+                                    ?>
+                                    <div class="score-badge <?= $score_class ?>">
                                         ⚡ Sim: <?= $item['skor'] ?>%
                                     </div>
                                 </div>
@@ -186,7 +218,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <p>&copy; 2026 Proyek Kelompok 3 - Kelas D. Teknik Informatika, Universitas Sam Ratulangi.</p>
 </footer>
 
-<script src="assets/js/app.js"></script>
+<script src="assets/js/apk.js"></script>
 
 </body>
 </html>
