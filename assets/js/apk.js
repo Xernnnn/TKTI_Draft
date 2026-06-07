@@ -1,28 +1,59 @@
-document.addEventListener("DOMContentLoaded", function() {
+console.log("APP.JS BERHASIL DIMUAT");
+
+document.addEventListener("DOMContentLoaded", function () {
+
     const searchInput = document.getElementById("liveSearch");
-    
-    // Proteksi jika input search tidak ada di layar
-    if (searchInput) {
-        searchInput.addEventListener("input", function(e) {
-            const keyword = e.target.value.toLowerCase().trim();
-            const cards = document.querySelectorAll(".card-wisata");
-            const counter = document.getElementById("cardCounter");
-            let visibleCount = 0;
+    const filterKota = document.getElementById("filterKota");
+    const counter = document.getElementById("cardCounter");
 
-            cards.forEach(card => {
-                const nama = card.getAttribute("data-nama");
-                const lokasi = card.getAttribute("data-lokasi");
+if (!searchInput || !filterKota || !counter) {
+    return;
+}
+    function filterWisata() {
 
-                if (nama.includes(keyword) || lokasi.includes(keyword)) {
-                    card.style.display = "flex";
-                    visibleCount++;
-                } else {
-                    card.style.display = "none";
-                }
-            });
+        const keyword = searchInput.value.toLowerCase().trim();
+        const kotaDipilih = filterKota.value.toLowerCase();
 
-            // Update badge counter
-            counter.textContent = visibleCount + " Ditampilkan";
+        const cards = document.querySelectorAll(".card-wisata");
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+
+            const nama = card.dataset.nama;
+            const lokasi = card.dataset.lokasi;
+            const kota = card.dataset.kota;
+
+            const cocokKeyword =
+                nama.includes(keyword) ||
+                lokasi.includes(keyword);
+
+            const cocokKota =
+                kotaDipilih === "" ||
+                kota.includes(kotaDipilih);
+
+            if (cocokKeyword && cocokKota) {
+
+                card.style.display = "flex";
+                visibleCount++;
+
+            } else {
+
+                card.style.display = "none";
+
+            }
+
         });
+
+        counter.textContent = visibleCount + " Ditampilkan";
     }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", filterWisata);
+    }
+
+    if (filterKota) {
+        filterKota.addEventListener("change", filterWisata);
+    }
+
 });

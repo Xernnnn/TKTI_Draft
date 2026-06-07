@@ -38,6 +38,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nama = $_POST['nama_tempat'];
     $lokasi = $_POST['lokasi'];
     $deskripsi = $_POST['deskripsi'];
+    $detail = $_POST['detail'] ?? '';
+    $google_maps = $_POST['google_maps'] ?? '';
+
+    $foto_path = '';
+
+if(isset($_FILES['foto']) && $_FILES['foto']['error'] == 0){
+
+    $nama_file = time() . "_" . basename($_FILES['foto']['name']);
+
+    $foto_path = "uploads/" . $nama_file;
+
+    move_uploaded_file(
+        $_FILES['foto']['tmp_name'],
+        $foto_path
+    );
+}
     
     // Konversi checkbox jadi Vektor Matrix (1 atau 0)
     $pantai = isset($_POST['pantai']) ? 1 : 0;
@@ -47,13 +63,98 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (empty($id)) {
         // ID Kosong = INSERT DATA BARU (CREATE)
-        $stmt = $db->prepare("INSERT INTO destinasi (nama_tempat, lokasi, deskripsi, is_pantai, is_alam, is_budaya, is_pegunungan) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt = $db->prepare("
+INSERT INTO destinasi
+(
+nama_tempat,
+lokasi,
+deskripsi,
+detail,
+google_maps,
+foto,
+is_pantai,
+is_alam,
+is_budaya,
+is_pegunungan
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+");
+
+$stmt->execute([
+$nama,
+$lokasi,
+$deskripsi,
+$detail,
+$google_maps,
+$foto_path,
+$pantai,
+$alam,
+$budaya,
+$gunung
+]); 
         $stmt->execute([$nama, $lokasi, $deskripsi, $pantai, $alam, $budaya, $gunung]);
         $pesan = "<div class='alert success'>Destinasi baru berhasil ditambahkan!</div>";
     } else {
-        // ID Ada = UPDATE DATA LAMA (UPDATE)
-        $stmt = $db->prepare("UPDATE destinasi SET nama_tempat=?, lokasi=?, deskripsi=?, is_pantai=?, is_alam=?, is_budaya=?, is_pegunungan=? WHERE id=?");
-        $stmt->execute([$nama, $lokasi, $deskripsi, $pantai, $alam, $budaya, $gunung, $id]);
+        if(!empty($foto_path)){
+
+    $stmt = $db->prepare("
+    UPDATE destinasi SET
+    nama_tempat=?,
+    lokasi=?,
+    deskripsi=?,
+    detail=?,
+    google_maps=?,
+    foto=?,
+    is_pantai=?,
+    is_alam=?,
+    is_budaya=?,
+    is_pegunungan=?
+    WHERE id=?
+    ");
+
+    $stmt->execute([
+        $nama,
+        $lokasi,
+        $deskripsi,
+        $detail,
+        $google_maps,
+        $foto_path,
+        $pantai,
+        $alam,
+        $budaya,
+        $gunung,
+        $id
+    ]);
+
+} else {
+
+    $stmt = $db->prepare("
+    UPDATE destinasi SET
+    nama_tempat=?,
+    lokasi=?,
+    deskripsi=?,
+    detail=?,
+    google_maps=?,
+    is_pantai=?,
+    is_alam=?,
+    is_budaya=?,
+    is_pegunungan=?
+    WHERE id=?
+    ");
+
+    $stmt->execute([
+        $nama,
+        $lokasi,
+        $deskripsi,
+        $detail,
+        $google_maps,
+        $pantai,
+        $alam,
+        $budaya,
+        $gunung,
+        $id
+    ]);
+}
         $pesan = "<div class='alert success'>Perubahan data berhasil di-update!</div>";
     }
 }
@@ -106,11 +207,19 @@ $semua_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <?= $pesan ?>
 
+
         <div class="form-panel">
             <h3 id="form-title" style="margin-bottom: 20px; color: var(--primary);">➕ Tambah Destinasi Baru</h3>
-            <form method="POST" action="admin.php">
+            <form method="POST" action="admin.php" enctype="multipart/form-data">
                 <input type="hidden" name="id" id="id_destinasi">
                 
+                <td>
+                <?php if(!empty($row['foto'])): ?>
+                <img src="<?= $row['foto'] ?>"
+                  style="width:80px;height:60px;object-fit:cover;border-radius:6px;">
+                <?php endif; ?>
+                </td>
+
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Nama Tempat Wisata</label>
@@ -125,7 +234,21 @@ $semua_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="form-group" style="margin-top: 15px;">
                     <label>Deskripsi Kearifan Lokal</label>
                     <textarea name="deskripsi" id="deskripsi" required></textarea>
-                </div>
+                    <div class="form-group" style="margin-top:15px;">
+                        <label>Detail Wisata Lengkap</label>
+                        <textarea name="detail" id="detail"></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top:15px;">
+                        <label>Link Google Maps</label>
+                        <input type="text" name="google_maps" id="google_maps">
+                    </div>
+
+                    <div class="form-group" style="margin-top:15px;">
+                        <label>Foto Wisata</label>
+                        <input type="file" name="foto" accept="image/*">
+                    </div>
+            
 
                 <div class="form-group" style="margin-top: 15px;">
                     <label>Vektor Kategori (Tentukan Vektornya!)</label>
@@ -144,7 +267,9 @@ $semua_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </form>
         </div>
 
-        <h3 style="margin-bottom: 15px;">Daftar Destinasi (Total: <?= count($semua_data) ?> Data Vektor)</h3>
+        <h3 style="margin-top:25px; margin-bottom:15px;">
+                Daftar Destinasi (Total: <?= count($semua_data) ?> Data Vektor)
+        </h3>
         <table>
             <thead>
                 <tr>

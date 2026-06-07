@@ -1,7 +1,19 @@
 <?php
+session_start();
 // ==========================================
 // BACKEND: CORE MACHINE LEARNING LOGIC (PHP)
 // ==========================================
+
+if (isset($_GET['reset'])) {
+
+    unset($_SESSION['hasil_rekomendasi']);
+    unset($_SESSION['preferensi_user']);
+    unset($_SESSION['sudah_submit']);
+
+    header("Location: index.php");
+    exit;
+}
+
 
 function hitung_cosine_similarity($vektorA, $vektorB) {
     $dot_product = 0;
@@ -24,21 +36,33 @@ function hitung_cosine_similarity($vektorA, $vektorB) {
     return $dot_product / ($magA * $magB);
 }
 
-$hasil_rekomendasi = [];
-$preferensi_user = [];
-$sudah_submit = false;
+$hasil_rekomendasi = $_SESSION['hasil_rekomendasi'] ?? [];
+$preferensi_user = $_SESSION['preferensi_user'] ?? [];
+$sudah_submit = $_SESSION['sudah_submit'] ?? false;
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    // RESET HASIL LAMA AGAR TIDAK MENUMPUK
+    $hasil_rekomendasi = [];
+
     $sudah_submit = true;
+
     $pref_pantai = isset($_POST['pantai']) ? 1 : 0;
     $pref_alam = isset($_POST['alam']) ? 1 : 0;
     $pref_budaya = isset($_POST['budaya']) ? 1 : 0;
     $pref_pegunungan = isset($_POST['pegunungan']) ? 1 : 0;
 
-    $vektor_user = [$pref_pantai, $pref_alam, $pref_budaya, $pref_pegunungan];
+    $vektor_user = [
+        $pref_pantai,
+        $pref_alam,
+        $pref_budaya,
+        $pref_pegunungan
+    ];
+
     $preferensi_user = $vektor_user;
 
     try {
+
         $db = new PDO('sqlite:wisata.db');
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
@@ -46,6 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $semua_destinasi = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($semua_destinasi as $destinasi) {
+
             $vektor_destinasi = [
                 $destinasi['is_pantai'],
                 $destinasi['is_alam'],
@@ -53,29 +78,57 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $destinasi['is_pegunungan']
             ];
 
-            $nilai_similarity = hitung_cosine_similarity($vektor_user, $vektor_destinasi);
+            $nilai_similarity = hitung_cosine_similarity(
+                $vektor_user,
+                $vektor_destinasi
+            );
 
             if ($nilai_similarity > 0) {
+
                 $badges = [];
-                if ($destinasi['is_pantai']) $badges[] = 'Pantai';
-                if ($destinasi['is_alam']) $badges[] = 'Alam';
-                if ($destinasi['is_budaya']) $badges[] = 'Budaya';
-                if ($destinasi['is_pegunungan']) $badges[] = 'Pegunungan';
+
+                if ($destinasi['is_pantai']) {
+                    $badges[] = 'Pantai';
+                }
+
+                if ($destinasi['is_alam']) {
+                    $badges[] = 'Alam';
+                }
+
+                if ($destinasi['is_budaya']) {
+                    $badges[] = 'Budaya';
+                }
+
+                if ($destinasi['is_pegunungan']) {
+                    $badges[] = 'Pegunungan';
+                }
 
                 $hasil_rekomendasi[] = [
+                    'id' => $destinasi['id'],
                     'nama_tempat' => $destinasi['nama_tempat'],
                     'lokasi' => $destinasi['lokasi'],
                     'deskripsi' => $destinasi['deskripsi'],
+                    'detail' => $destinasi['detail'] ?? '',
+                    'foto' => $destinasi['foto'] ?? '',
+                    'google_maps' => $destinasi['google_maps'] ?? '',
                     'badges' => $badges,
                     'skor' => round($nilai_similarity * 100, 1)
                 ];
             }
         }
 
-        // Urutkan berdasarkan skor kecocokan tertinggi
+        // Urutkan skor tertinggi
         usort($hasil_rekomendasi, function($a, $b) {
             return $b['skor'] <=> $a['skor'];
         });
+
+        // Simpan ke Session agar tetap ada saat kembali dari detail.php
+        $_SESSION['hasil_rekomendasi'] = $hasil_rekomendasi;
+        $_SESSION['preferensi_user'] = $preferensi_user;
+        $_SESSION['sudah_submit'] = true;
+
+        header("Location: index.php");
+        exit;
 
     } catch (PDOException $e) {
         die("Database Error: " . $e->getMessage());
@@ -122,6 +175,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </label>
             </div>
             <button type="submit" class="btn-submit">Hitung Vektor Kemiripan</button>
+            <a href="index.php?reset=1" class="btn-reset">
+            🔄 Reset Pencarian
+            </a>
         </form>
     </section>
 
@@ -135,34 +191,112 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </div>
             <?php elseif (count($hasil_rekomendasi) > 0): ?>
                 
+
+<?php
+
+$daftar_kota = [];
+
+foreach ($hasil_rekomendasi as $item) {
+
+    $kota = trim($item['lokasi']);
+
+    if (!empty($kota)) {
+        $daftar_kota[] = $kota;
+    }
+}
+
+$daftar_kota = array_unique($daftar_kota);
+sort($daftar_kota);
+
+?>
+
                 <div class="search-filter-wrapper">
-                    <span style="font-size:1.1rem;">🔍</span>
-                    <input type="text" id="liveSearch" class="search-input" placeholder="Saring hasil berdasarkan nama lokasi atau kota (contoh: Tomohon, Bitung, Bunaken)...">
-                    <span id="cardCounter" style="font-size:0.85rem; font-weight:700; background:var(--primary); color:white; padding:4px 10px; border-radius:20px;">
-                        <?= count($hasil_rekomendasi) ?> Ditemukan
-                    </span>
-                </div>
+
+    <span style="font-size:1.1rem;">🔍</span>
+
+    <input type="text"
+           id="liveSearch"
+           class="search-input"
+           placeholder="Cari nama wisata...">
+
+    <select id="filterKota" class="search-input">
+
+        <option value="">Semua Kota</option>
+
+        <?php foreach($daftar_kota as $kota): ?>
+
+            <option value="<?= strtolower($kota) ?>">
+                <?= htmlspecialchars($kota) ?>
+            </option>
+
+        <?php endforeach; ?>
+
+    </select>
+
+    <span id="cardCounter"
+          style="font-size:0.85rem;font-weight:700;background:var(--primary);color:white;padding:4px 10px;border-radius:20px;">
+        <?= count($hasil_rekomendasi) ?> Ditemukan
+    </span>
+
+</div>
 
                 <div class="grid-cards" id="wisataGrid">
                     <?php foreach ($hasil_rekomendasi as $item): ?>
-                        <div class="card-wisata" data-nama="<?= strtolower($item['nama_tempat']) ?>" data-lokasi="<?= strtolower($item['lokasi']) ?>">
-                            <div>
-                                <div class="card-header">
-                                    <div class="card-title"><?= htmlspecialchars($item['nama_tempat']) ?></div>
-                                    <div class="score-badge <?= $item['skor'] == 100 ? 'score-100' : '' ?>">
-                                        ⚡ Sim: <?= $item['skor'] ?>%
-                                    </div>
-                                </div>
-                                <div class="card-meta">📍 Kab/Kota: <?= htmlspecialchars($item['lokasi']) ?></div>
-                                <p class="card-desc"><?= htmlspecialchars($item['deskripsi']) ?></p>
-                            </div>
-                            <div class="tag-container">
-                                <?php foreach ($item['badges'] as $badge): ?>
-                                    <span class="tag">#<?= $badge ?></span>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
+
+<div class="card-wisata"
+     data-nama="<?= strtolower($item['nama_tempat']) ?>"
+     data-lokasi="<?= strtolower($item['lokasi']) ?>"
+     data-kota="<?= strtolower($item['lokasi']) ?>">
+
+    <?php if(!empty($item['foto'])): ?>
+        <img src="<?= htmlspecialchars($item['foto']) ?>"
+             alt="<?= htmlspecialchars($item['nama_tempat']) ?>"
+             class="wisata-image">
+    <?php else: ?>
+        <img src="https://via.placeholder.com/500x300?text=No+Image"
+             class="wisata-image">
+    <?php endif; ?>
+
+    <div class="card-content">
+
+        <div class="card-header">
+            <div class="card-title">
+                <?= htmlspecialchars($item['nama_tempat']) ?>
+            </div>
+
+            <div class="score-badge <?= $item['skor'] == 100 ? 'score-100' : '' ?>">
+                ⚡ <?= $item['skor'] ?>%
+            </div>
+        </div>
+
+        <div class="card-meta">
+            📍 <?= htmlspecialchars($item['lokasi']) ?>
+        </div>
+
+        <p class="card-desc">
+            <?= htmlspecialchars($item['deskripsi']) ?>
+        </p>
+
+        <div class="tag-container">
+            <?php foreach ($item['badges'] as $badge): ?>
+                <span class="tag">#<?= $badge ?></span>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="card-actions">
+
+            <a href="detail.php?id=<?= $item['id'] ?>"
+               class="btn-detail">
+                👁 Lihat Detail
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<?php endforeach; ?>
                 </div>
 
             <?php else: ?>
@@ -186,7 +320,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <p>&copy; 2026 Proyek Kelompok 3 - Kelas D. Teknik Informatika, Universitas Sam Ratulangi.</p>
 </footer>
 
-<script src="assets/js/app.js"></script>
+<script src="assets/js/apk.js"></script>
 
 </body>
 </html>
