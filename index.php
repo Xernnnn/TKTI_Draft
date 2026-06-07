@@ -16,7 +16,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'logout') {
     exit;
 }
 
->>>>>>> a48e53cf527a515e1239b07d21f7631190b8a7b4
+
 // ==========================================
 // BACKEND: CORE MACHINE LEARNING LOGIC (PHP)
 // ==========================================
@@ -336,7 +336,7 @@ sort($daftar_kota);
 </div>
 
 <?php endforeach; ?>
-=======
+
                         <div class="card-wisata" data-nama="<?= strtolower($item['nama_tempat']) ?>" data-lokasi="<?= strtolower($item['lokasi']) ?>">
                             <div>
                                 <div class="card-header">
@@ -361,10 +361,7 @@ sort($daftar_kota);
                                     <span class="tag">#<?= $badge ?></span>
                                 <?php endforeach; ?>
                             </div>
-                        </div>
-                    <?php endforeach; ?>
->>>>>>> a48e53cf527a515e1239b07d21f7631190b8a7b4
-                </div>
+
 
             <?php else: ?>
                 <div class="empty-state">
