@@ -2,9 +2,15 @@
 // Wajib ada buat ngecek tiket masuk
 session_start();
 
-// Proteksi tingkat dewa: Kalau belum login, tendang balik ke login.php!
-if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
+// Proteksi: Kalau belum login, tendang balik ke login.php!
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     header("Location: login.php");
+    exit;
+}
+
+// Hanya Admin yang boleh masuk ke sini! Member dilarang keras!
+if ($_SESSION['user_role'] !== 'admin') {
+    header("Location: index.php");
     exit;
 }
 
@@ -169,7 +175,7 @@ $semua_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <title>Dashboard Admin - SulutTour</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=2">
     <style>
         /* CSS Spesifik khusus buat dashboard Admin biar rapi */
         .admin-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }

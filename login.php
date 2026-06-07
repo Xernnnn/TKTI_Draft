@@ -2,9 +2,13 @@
 // Wajib ditaruh paling atas buat memulai sesi sistem
 session_start();
 
-// Kalau admin udah login, ngapain bengong di sini? Langsung tendang ke dashboard!
-if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
-    header("Location: admin.php");
+// Kalau udah login, langsung tendang sesuai role!
+if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
+    if ($_SESSION['user_role'] === 'admin') {
+        header("Location: admin.php");
+    } else {
+        header("Location: index.php");
+    }
     exit;
 }
 
@@ -15,18 +19,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = $_POST['username'];
     $password = $_POST['password'];
 
-    // Kredensial statis (Username: admin, Password: admin123)
-    $username_valid = "admin";
-    $password_valid = "admin123";
-
-    if ($username === $username_valid && $password === $password_valid) {
-        // Berikan "kunci" ke dalam session
-        $_SESSION['admin_logged_in'] = true;
-        // Lempar ke halaman admin
+    // Kredensial statis
+    if ($username === "admin" && $password === "admin123") {
+        $_SESSION['logged_in'] = true;
+        $_SESSION['user_role'] = 'admin';
         header("Location: admin.php");
         exit;
+    } elseif ($username === "member" && $password === "member123") {
+        $_SESSION['logged_in'] = true;
+        $_SESSION['user_role'] = 'member';
+        header("Location: index.php");
+        exit;
     } else {
-        $error = "Mata lu kemana? Username atau password salah!";
+        $error = "Username atau password salah!";
     }
 }
 ?>
@@ -36,8 +41,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Admin - SulutTour</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <title>Login - SulutTour</title>
+    <link rel="stylesheet" href="assets/css/style.css?v=2">
     <style>
         /* Nge-timpa style bawaan biar form loginnya ke tengah layar */
         body { justify-content: center; align-items: center; background: linear-gradient(135deg, var(--primary), #0f172a); }
@@ -52,8 +57,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 </head>
 <body>
     <div class="login-box">
-        <h2>🔒 Admin Access</h2>
-        <p style="margin-bottom: 25px; color: var(--text-muted);">Masukkan kredensial untuk mengelola data destinasi wisata.</p>
+        <h2>🔒 Login Access</h2>
+        <p style="margin-bottom: 25px; color: var(--text-muted);">Masukkan kredensial Anda untuk mengakses SulutTour.</p>
         
         <?php if ($error): ?>
             <div class="error-msg"><?= $error ?></div>
@@ -68,9 +73,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <label>Password</label>
                 <input type="password" name="password" required placeholder="Masukkan password...">
             </div>
-            <button type="submit" class="btn-submit">Login ke Dashboard</button>
+            <button type="submit" class="btn-submit">Login</button>
         </form>
-        <a href="index.php" style="display: block; margin-top: 20px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">&larr; Kembali ke Halaman Pengguna</a>
     </div>
 </body>
 </html>

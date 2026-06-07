@@ -54,8 +54,10 @@ main { max-width: 1300px; width: 100%; margin: 30px auto; padding: 0 20px; displ
 .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
 .card-title { font-size: 1.15rem; font-weight: 700; color: #1e293b; line-height: 1.3; }
 
-.score-badge { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; padding: 6px 12px; border-radius: 30px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2); }
-.score-100 { background: linear-gradient(135deg, var(--accent), #047857); box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2); }
+.score-badge { color: white; padding: 6px 12px; border-radius: 30px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.score-high { background: linear-gradient(135deg, var(--accent), #047857); box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2); }
+.score-medium { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 2px 4px rgba(245, 158, 11, 0.2); }
+.score-low { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2); }
 
 .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 4px; font-weight: 600; }
 .card-desc { font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 15px; }
