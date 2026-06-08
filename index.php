@@ -337,31 +337,6 @@ sort($daftar_kota);
 
 <?php endforeach; ?>
 
-                        <div class="card-wisata" data-nama="<?= strtolower($item['nama_tempat']) ?>" data-lokasi="<?= strtolower($item['lokasi']) ?>">
-                            <div>
-                                <div class="card-header">
-                                    <div class="card-title"><?= htmlspecialchars($item['nama_tempat']) ?></div>
-                                    <?php 
-                                    $score_class = 'score-low';
-                                    if ($item['skor'] >= 80) {
-                                        $score_class = 'score-high';
-                                    } elseif ($item['skor'] >= 50) {
-                                        $score_class = 'score-medium';
-                                    }
-                                    ?>
-                                    <div class="score-badge <?= $score_class ?>">
-                                        ⚡ Sim: <?= $item['skor'] ?>%
-                                    </div>
-                                </div>
-                                <div class="card-meta">📍 Kab/Kota: <?= htmlspecialchars($item['lokasi']) ?></div>
-                                <p class="card-desc"><?= htmlspecialchars($item['deskripsi']) ?></p>
-                            </div>
-                            <div class="tag-container">
-                                <?php foreach ($item['badges'] as $badge): ?>
-                                    <span class="tag">#<?= $badge ?></span>
-                                <?php endforeach; ?>
-                            </div>
-
 
             <?php else: ?>
                 <div class="empty-state">

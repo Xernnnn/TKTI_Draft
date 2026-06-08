@@ -98,7 +98,6 @@ $alam,
 $budaya,
 $gunung
 ]); 
-        $stmt->execute([$nama, $lokasi, $deskripsi, $pantai, $alam, $budaya, $gunung]);
         $pesan = "<div class='alert success'>Destinasi baru berhasil ditambahkan!</div>";
     } else {
         if(!empty($foto_path)){
