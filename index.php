@@ -183,19 +183,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <form method="POST" action="">
             <div class="checkbox-group">
                 <label class="checkbox-card">
-                    <input type="checkbox" name="pantai" value="1" <?= isset($_POST['pantai']) ? 'checked' : '' ?>>
+                    <input type="checkbox" name="pantai" value="1" <?= (!empty($preferensi_user[0])) ? 'checked' : '' ?>>
                     <span>🌊 Pantai / Wisata Bahari</span>
                 </label>
                 <label class="checkbox-card">
-                    <input type="checkbox" name="alam" value="1" <?= isset($_POST['alam']) ? 'checked' : '' ?>>
+                    <input type="checkbox" name="alam" value="1" <?= (!empty($preferensi_user[1])) ? 'checked' : '' ?>>
                     <span>🍃 Alam Terbuka / Asri</span>
                 </label>
                 <label class="checkbox-card">
-                    <input type="checkbox" name="budaya" value="1" <?= isset($_POST['budaya']) ? 'checked' : '' ?>>
+                    <input type="checkbox" name="budaya" value="1" <?= (!empty($preferensi_user[2])) ? 'checked' : '' ?>>
                     <span>🗿 Sejarah & Kebudayaan</span>
                 </label>
                 <label class="checkbox-card">
-                    <input type="checkbox" name="pegunungan" value="1" <?= isset($_POST['pegunungan']) ? 'checked' : '' ?>>
+                    <input type="checkbox" name="pegunungan" value="1" <?= (!empty($preferensi_user[3])) ? 'checked' : '' ?>>
                     <span>⛰️ Dataran Tinggi / Gunung</span>
                 </label>
             </div>
